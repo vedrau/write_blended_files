@@ -8,7 +8,8 @@ import pickle
 import multiprocessing
 import sys
 sys.dont_write_bytecode = True
-from config import a,b,dir,date
+#from config import a,b,dir,date
+from config import a,b,outdir,src_regex
 
 # Function to turn one netCDF TROPOMI file into one pandas dataframe
 def get_tropomi_df(tropomi_file):
@@ -85,7 +86,8 @@ def f_write_blended_files(src_file):
 
     # new file will have the same name but with BLND as the acronym and the creation time changed
     dst_file = src_file.split("/")[-1].replace("RPRO","BLND").replace("OFFL", "BLND")
-    dst_file = os.path.join(dir, date, "blended", dst_file[:dst_file.rfind("_")+1]+pd.Timestamp.utcnow().strftime("%Y%m%dT%H%M%S")+".nc")
+    #dst_file = os.path.join(dir, date, "blended", dst_file[:dst_file.rfind("_")+1]+pd.Timestamp.utcnow().strftime("%Y%m%dT%H%M%S")+".nc")
+    dst_file = os.path.join(outdir, "blended", dst_file[:dst_file.rfind("_")+1]+pd.Timestamp.utcnow().strftime("%Y%m%dT%H%M%S")+".nc")
 
     # remove dst_file if it already exists (weird notation is because the time generated portion of the filename is unique)
     [os.remove(file) for file in glob.glob(dst_file[:dst_file.rfind("_")+1]+"*")]
@@ -194,9 +196,11 @@ def f_write_blended_files(src_file):
 if __name__ == "__main__":
 
     # Write BLND files using as many cores as you have
-    src_files = sorted(glob.glob(os.path.join(dir, date, "tropomi", "*.nc")))
+    #src_files = sorted(glob.glob(os.path.join(dir, date, "tropomi", "*.nc")))
+    src_files = sorted(glob.glob(src_regex))
     num_processes = multiprocessing.cpu_count()
-    os.makedirs(os.path.join(dir, date, "blended"), exist_ok=True)
+    #os.makedirs(os.path.join(dir, date, "blended"), exist_ok=True)
+    os.makedirs(os.path.join(outdir, "blended"), exist_ok=True)
     with multiprocessing.Pool(processes=num_processes) as pool:
         pool.map(f_write_blended_files, src_files)
         pool.close()
